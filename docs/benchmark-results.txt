@@ -1,0 +1,50 @@
+GPU Queue Manager - scheduler comparison
+60 saved traces, 120 runs; wait columns are median/p95/max seconds
+
+OVERALL (pooled)
+  fair  done=1824/1824 miss=670 util=0.800 wait=   52.4/  406.2/ 1065.9 waste= 7.0678h idle-run= 0.6408h preempt=1808
+  fifo  done=1824/1824 miss=843 util=0.698 wait=  253.2/  723.4/ 1328.4 waste= 3.0242h idle-run=14.2356h preempt=   0
+
+WASTE BREAKDOWN (pooled GPU-hours)
+  fair  total=  7.0678 recompute=  0.0000 checkpoint=  5.1800 restore=  1.8878 failed-attempts=  0.0000 idle-while-runnable=  0.6408
+  fifo  total=  3.0242 recompute=  0.0000 checkpoint=  3.0242 restore=  0.0000 failed-attempts=  0.0000 idle-while-runnable= 14.2356
+
+WAIT BY JOB TYPE (pooled)
+  batch       fair     91.7/  438.6/ 1065.9
+  batch       fifo    255.8/  793.1/ 1328.4
+  interactive fair     16.8/  320.9/  570.7
+  interactive fifo    248.6/  656.9/ 1036.6
+
+WAIT BY USER (pooled)
+  alice       fair     49.8/  412.2/  711.0
+  alice       fifo    254.3/  723.4/ 1328.4
+  bob         fair     56.5/  406.2/  776.5
+  bob         fifo    252.3/  721.3/ 1098.9
+  carol       fair     54.0/  414.9/  747.1
+  carol       fifo    253.8/  728.9/ 1173.2
+  dave        fair     50.4/  398.1/ 1065.9
+  dave        fifo    251.4/  726.1/ 1233.9
+
+PER FAMILY
+  deadline-heavy (seeds 0-11)
+    fair  done= 384/384  miss=287 util=0.894 wait=   69.8/  329.8/  574.8 waste= 1.5106h idle-run= 0.1025h preempt= 439
+    fifo  done= 384/384  miss=291 util=0.802 wait=  197.1/  466.6/  619.3 waste= 0.5842h idle-run= 1.5072h preempt=   0
+    FIFO as good or better on: completed, wasted GPU hours, preemptions
+  interactive-burst (seeds 0-11)
+    fair  done= 552/552  miss=251 util=0.697 wait=   32.7/  399.1/  773.7 waste= 1.0642h idle-run= 0.1139h preempt= 375
+    fifo  done= 552/552  miss=362 util=0.610 wait=  264.1/  597.0/  719.2 waste= 0.2933h idle-run= 3.3472h preempt=   0
+    FIFO as good or better on: max wait, completed, wasted GPU hours, preemptions
+  light (seeds 0-11)
+    fair  done= 144/144  miss=  8 util=0.755 wait=    3.1/   69.5/  179.2 waste= 0.2944h idle-run= 0.0108h preempt=  71
+    fifo  done= 144/144  miss=  8 util=0.654 wait=   14.3/  133.2/  207.8 waste= 0.1383h idle-run= 0.2367h preempt=   0
+    FIFO as good or better on: deadline misses, completed, wasted GPU hours, preemptions
+  memory-fragmented (seeds 0-11)
+    fair  done= 336/336  miss= 51 util=0.893 wait=   78.8/  438.6/  610.2 waste= 1.9258h idle-run= 0.2078h preempt= 432
+    fifo  done= 336/336  miss= 77 util=0.777 wait=  323.0/  675.6/  854.8 waste= 0.8508h idle-run= 2.6875h preempt=   0
+    FIFO as good or better on: completed, wasted GPU hours, preemptions
+  saturated (seeds 0-11)
+    fair  done= 408/408  miss= 73 util=0.743 wait=   98.3/  509.3/ 1065.9 waste= 2.2728h idle-run= 0.2058h preempt= 491
+    fifo  done= 408/408  miss=105 util=0.643 wait=  428.1/  954.1/ 1328.4 waste= 1.1575h idle-run= 6.4569h preempt=   0
+    FIFO as good or better on: completed, wasted GPU hours, preemptions
+
+FIFO matched or beat the fair scheduler in at least one metric for: deadline-heavy, interactive-burst, light, memory-fragmented, saturated
