@@ -1,5 +1,35 @@
 # GPU Queue Manager
 
+<!-- LIVE_SITE_OVERVIEW:START -->
+## Live Demo & Web Showcase
+
+> **Live Site:** [https://tabishsyed777.github.io/gpu-queue-manager/](https://tabishsyed777.github.io/gpu-queue-manager/)  
+> *Fair vs. FIFO scheduling on heterogeneous GPUs.*
+
+This repository includes a self-contained, zero-build static web showcase published automatically to **GitHub Pages** from [`site/`](site/) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+### What's Inside the Live Page
+- **Interactive Experience:** Pooled Fair vs. FIFO comparison across 60 deterministic traces and 1,824 jobs (52.4s vs 253.2s median wait, 0.800 vs 0.698 utilization, candid preemption/waste tradeoffs).
+- **Architecture & Capabilities:** Animated end-to-end SVG pipeline diagram, core engineering guarantees, and intended buyer/user personas.
+- **Transparent Readiness & Quickstart:** Clear separation between verified local/benchmark evidence and remaining production milestones, plus copyable CLI setup commands.
+- **Production Frontend Standards:** Responsive desktop/tablet/mobile layout, `prefers-reduced-motion` support, light/dark readability, OpenGraph & Twitter Card metadata, canonical URL, inline SVG favicon, `robots.txt`, and optimized portrait loading (`loading="lazy"`, `decoding="async"`).
+- **Important Disclosure:** The GitHub Pages site runs entirely client-side as an interactive browser demo backed by real repository artifacts and rule models. Run the Python stack locally (see below) for full backend execution.
+
+### Deployment & Verification
+- **Source:** `site/index.html`, `site/assets/tabish-syed.jpg`, `site/robots.txt`, `site/.nojekyll`
+- **CI/CD:** `.github/workflows/pages.yml` deploys automatically on pushes to `main` touching `site/**` or the workflow file (`workflow_dispatch` supported).
+- **Manual Redeploy:** `gh workflow run pages.yml -R tabishsyed777/gpu-queue-manager --ref main`
+
+### About the Founder
+**Tabish Syed** — AI Agent Architect · Founder of GPU Queue Manager  
+- **Phone:** [+91 78750 12501](tel:+917875012501)  
+- **Email:** [tabishsyed05@gmail.com](mailto:tabishsyed05@gmail.com?subject=Inquiry%20%E2%80%94%20GPU%20Queue%20Manager)  
+- **LinkedIn:** [linkedin.com/in/tabish-syed-52970325b](https://www.linkedin.com/in/tabish-syed-52970325b/)
+
+---
+<!-- LIVE_SITE_OVERVIEW:END -->
+
+
 [Browse the file guide](FILES.md)
 
 **Try the workflow** — Replay the same workloads under two schedulers and see when a batch job pauses to make room for another job.
