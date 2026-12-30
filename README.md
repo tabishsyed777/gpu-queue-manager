@@ -1,5 +1,11 @@
 # GPU Queue Manager
 
+[Browse the file guide](FILES.md)
+
+**Try the workflow** — Replay the same workloads under two schedulers and see when a batch job pauses to make room for another job.
+
+After setup, run `make demo-watch`. Watch the checkpoint and resume events. Then run `make compare-quick` to compare policies on identical seeds. These are simulated GPU jobs.
+
 A deterministic, heterogeneous-GPU cluster simulator with two schedulers:
 
 - **fair** - deadline- and memory-aware, interactive-first, aging, per-user fair
