@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU Queue Manager — Fair vs FIFO Scheduler Simulator</title>
+  <meta name="description" content="Compare Fair and FIFO GPU schedulers across 60 deterministic heterogeneous-cluster workload traces." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#08090c;--surface:#101218;--surface-2:#171a24;--border:#242938;--border-hi:#363d54;--text:#e9ecf5;--muted:#939cb5;--dim:#626b82;--accent:#818cf8;--accent-soft:rgba(129,140,248,.13);--ok:#22c55e;--warn:#f59e0b;--font:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+    *{box-sizing:border-box;margin:0;padding:0} html,body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5} a{color:inherit;text-decoration:none}
+    .suite-bar{border-bottom:1px solid var(--border);background:#050608;font-size:12px}
+    .suite-inner,.nav-inner,.container{max-width:1280px;margin:0 auto;padding:0 24px}
+    .suite-inner{padding:8px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .suite-links{display:flex;gap:14px;flex-wrap:wrap}.suite-links a{color:var(--muted)}.suite-links a.active{color:var(--accent);font-weight:600}
+    header.nav{border-bottom:1px solid var(--border);background:rgba(8,9,12,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+    .nav-inner{padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#818cf8,#4f46e5);display:grid;place-items:center;color:#fff;font-family:var(--mono);font-size:12px;font-weight:800}
+    .btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text)}
+    .hero{padding:46px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:end}
+    .eyebrow{display:inline-flex;font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(129,140,248,.3);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+    .hero p{color:var(--muted);margin-top:12px;font-size:16px}
+    .notice,.kpi,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .notice{font-size:13px;color:var(--muted)}.notice strong{color:var(--text)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 26px}
+    .kpi-label{font-size:12px;color:var(--muted)}.kpi-val{font-size:25px;font-weight:700;font-family:var(--mono);margin-top:6px}.kpi-sub{font-size:12px;color:var(--dim);margin-top:4px}
+    .card-title{font-size:15px;font-weight:700;margin-bottom:6px}.card-desc{font-size:13px;color:var(--muted);margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;font-size:13px} th{text-align:left;color:var(--dim);font-size:11px;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--border)} td{padding:11px 10px;border-bottom:1px solid rgba(36,41,56,.6)}
+    .mono{font-family:var(--mono);font-size:12px}
+    .win{color:var(--ok);font-weight:700}
+    footer{border-top:1px solid var(--border);margin-top:40px;padding:24px 0 40px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    @media(max-width:960px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="suite-bar"><div class="suite-inner">
+    <span style="font-family:var(--mono);color:var(--dim)">INDUSTRIAL AI &amp; RESEARCH</span>
+    <nav class="suite-links">
+      <a href="https://tabishsyed777.github.io/plantpilot-cmapss/">PlantPilot</a>
+      <a href="https://tabishsyed777.github.io/agentgym/">AgentGym</a>
+      <a href="https://tabishsyed777.github.io/metricmd-olist/">MetricMD</a>
+      <a href="https://tabishsyed777.github.io/factory-vision-station/">Factory Vision</a>
+      <a class="active" href="https://tabishsyed777.github.io/gpu-queue-manager/">GPU Queue</a>
+    </nav>
+  </div></div>
+  <header class="nav"><div class="nav-inner">
+    <div class="brand"><div class="brand-mark">GQ</div><span>GPU Queue Manager</span></div>
+    <a class="btn" href="https://github.com/tabishsyed777/gpu-queue-manager" target="_blank" rel="noopener">GitHub Repo</a>
+  </div></header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Cluster Scheduling · 60 Deterministic Traces</div>
+        <h1>Fair vs. FIFO scheduling<br />on heterogeneous GPUs.</h1>
+        <p>Exclusive whole-GPU allocation with SHA-256 atomic checkpoints, aging, deadline urgency, per-user fair share, and anti-thrash preemption brakes—zero third-party runtime dependencies.</p>
+      </div>
+      <div class="notice"><strong>Verified trace benchmark.</strong> Pooled metrics across 60 saved traces and 1,824 completed jobs from <code>docs/benchmark-results.txt</code>. FIFO wins on checkpoint waste; Fair wins on waits, utilization, and deadline misses.</div>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Jobs completed</div><div class="kpi-val" style="color:var(--ok)">1,824 / 1,824</div><div class="kpi-sub">60 traces · both schedulers</div></div>
+      <div class="kpi"><div class="kpi-label">Median wait (Fair vs FIFO)</div><div class="kpi-val" style="color:var(--accent)">52.4s</div><div class="kpi-sub">4.8× faster than FIFO (253.2s)</div></div>
+      <div class="kpi"><div class="kpi-label">Cluster utilization</div><div class="kpi-val">80.0%</div><div class="kpi-sub">vs 69.8% under FIFO</div></div>
+      <div class="kpi"><div class="kpi-label">Idle GPU-hrs (runnable)</div><div class="kpi-val" style="color:var(--ok)">0.64h</div><div class="kpi-sub">vs 14.24h blocked under FIFO</div></div>
+    </section>
+    <section class="card">
+      <div class="card-title">Pooled Comparison: Fair vs. FIFO (60 Traces, 1,824 Jobs)</div>
+      <div class="card-desc">Every tradeoff is reported candidly—Fair incurs checkpoint overhead (1,808 preemptions) to cut wait times and idle capacity.</div>
+      <table>
+        <thead><tr><th>Metric</th><th>Fair Scheduler</th><th>FIFO Baseline</th><th>Tradeoff Winner</th></tr></thead>
+        <tbody>
+          <tr><td>Completed jobs</td><td class="mono">1824 / 1824</td><td class="mono">1824 / 1824</td><td class="mono">Tie</td></tr>
+          <tr><td>Deadline misses</td><td class="mono win">670</td><td class="mono">843</td><td class="mono win">Fair (-173)</td></tr>
+          <tr><td>Cluster utilization</td><td class="mono win">0.800</td><td class="mono">0.698</td><td class="mono win">Fair (+10.2pt)</td></tr>
+          <tr><td>Wait median / p95 / max (s)</td><td class="mono win">52.4 / 406.2 / 1065.9</td><td class="mono">253.2 / 723.4 / 1328.4</td><td class="mono win">Fair</td></tr>
+          <tr><td>Wasted GPU-hours</td><td class="mono">7.0678</td><td class="mono win">3.0242</td><td class="mono win">FIFO (no preemption)</td></tr>
+          <tr><td>Idle GPU-hours while runnable</td><td class="mono win">0.6408</td><td class="mono">14.2356</td><td class="mono win">Fair (22× lower)</td></tr>
+          <tr><td>Preemptions</td><td class="mono">1,808</td><td class="mono win">0</td><td class="mono win">FIFO</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <footer><span>GPU Queue Manager · Engineering Simulation</span><a href="https://github.com/tabishsyed777/gpu-queue-manager" target="_blank" rel="noopener">github.com/tabishsyed777/gpu-queue-manager</a></footer>
+  </main>
+</body>
+</html>
