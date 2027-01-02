@@ -7,6 +7,7 @@ the memory the job needs *on every GPU it receives*.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -120,6 +121,16 @@ class JobSpec:
     workload_seed: int = 0
 
     def __post_init__(self) -> None:
+        for name in ("arrival", "estimated_duration", "actual_duration", "checkpoint_interval",
+                     "min_runtime", "deadline"):
+            value = getattr(self, name)
+            if value is None and name == "deadline":
+                continue
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                raise ValueError(f"job {self.job_id}: {name} must be finite")
+        for name in ("gpu_count", "memory_mb", "max_preemptions"):
+            if type(getattr(self, name)) is not int:
+                raise ValueError(f"job {self.job_id}: {name} must be an integer")
         if not self.job_id:
             raise ValueError("job_id must not be empty")
         if not self.owner:
