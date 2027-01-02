@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU Queue Manager · Workbench</title><meta name="description" content="A batch job occupies one GPU when an interactive job arrives. Compare waiting for completion with stopping at a checkpoint."><link rel="canonical" href="https://tabishsyed777.github.io/gpu-queue-manager/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">GPU Queue Manager</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Scheduler results</h1><p class="lede">Increase the checkpoint time past the remaining batch time. Compare that crossover with the pooled scheduling results.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><div class="reading"><article><h2>Adjust the inputs</h2><p>FIFO waits for the batch to finish. This example chooses the earlier of completion and checkpointing. It assumes one compatible GPU and ignores restart costs.</p></article><article><h2>Interpretation</h2><p>The full simulator includes memory limits, user shares and deadlines. Results come from deterministic traces. Faster interactive starts can cost extra checkpoint work.</p></article></div><form class="desk"><div class="row"><strong>Scenario calculator</strong><button type="reset">Reset</button></div><label>Batch time left (s)<output></output><input type="range" min="0" max="600" value="180"></label><label>Checkpoint time (s)<output></output><input type="range" min="0" max="120" value="15"></label><strong aria-live="polite" id="answer"></strong></form><script>
+{const form=document.querySelector('.desk');function recalc(){const [a,b]=Array.from(form.querySelectorAll('input'),el=>{el.previousElementSibling.textContent=el.value;return Number(el.value)});document.querySelector('#answer').textContent=Math.max(0,a-b)+' seconds saved'}form.oninput=recalc;form.onreset=()=>requestAnimationFrame(recalc);recalc()}
+</script><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>FIFO wins on zero preemption and lower checkpoint waste; Fair wins dramatically on waits, utilization, and deadline misses.</p>
+      </div>
+      
+        <div class="card">
+          <div class="card-title"><span>Pooled Benchmark Table (60 Traces · 1,824 Jobs)</span><span class="badge badge-acc">docs/benchmark-results.txt</span></div>
+          <table>
+            <thead><tr><th>Metric</th><th>Fair Scheduler</th><th>FIFO Baseline</th><th>Tradeoff Winner</th></tr></thead>
+            <tbody>
+              <tr><td>Completed jobs</td><td class="mono">1824 / 1824</td><td class="mono">1824 / 1824</td><td class="mono">Tie</td></tr>
+              <tr><td>Deadline misses</td><td class="mono" style="color:var(--ok);font-weight:700">670</td><td class="mono">843</td><td class="mono" style="color:var(--ok)">Fair (-173)</td></tr>
+              <tr><td>Cluster utilization</td><td class="mono" style="color:var(--ok);font-weight:700">0.800</td><td class="mono">0.698</td><td class="mono" style="color:var(--ok)">Fair (+10.2pt)</td></tr>
+              <tr><td>Wait median / p95 / max</td><td class="mono" style="color:var(--ok);font-weight:700">52.4 / 406.2 / 1065.9s</td><td class="mono">253.2 / 723.4 / 1328.4s</td><td class="mono" style="color:var(--ok)">Fair</td></tr>
+              <tr><td>Wasted GPU-hours</td><td class="mono">7.0678</td><td class="mono" style="color:var(--ok);font-weight:700">3.0242</td><td class="mono" style="color:var(--ok)">FIFO</td></tr>
+              <tr><td>Idle GPU-hours (runnable)</td><td class="mono" style="color:var(--ok);font-weight:700">0.6408</td><td class="mono">14.2356</td><td class="mono" style="color:var(--ok)">Fair (22× lower)</td></tr>
+              <tr><td>Preemptions</td><td class="mono">1,808</td><td class="mono" style="color:var(--ok);font-weight:700">0</td><td class="mono" style="color:var(--ok)">FIFO</td></tr>
+            </tbody>
+          </table>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/gpu-queue-manager">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
